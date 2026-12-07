@@ -13,12 +13,14 @@ import { checkCVModifyPermission } from "@/app/actions/cvs/checkPermission";
 import { CategoriesInput } from "@/components/ui/CVInput/CategoriesInput";
 import { DescriptionInput } from "@/components/ui/CVInput/DescriptionInput";
 import { LinkInput } from "@/components/ui/CVInput/LinkInput";
+import { RecruiterShareInput } from "@/components/ui/CVInput/RecruiterShareInput";
 import { CvActions } from "./components/cvEditActions";
 
 type FormValues = {
   link: string;
   description: string;
   cvCategories: string[];
+  shareWithRecruiters: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ export default function Page({ params }: { params: { cvId: string } }) {
       link: "",
       description: "",
       cvCategories: [],
+      shareWithRecruiters: false,
     },
   });
 
@@ -76,6 +79,7 @@ export default function Page({ params }: { params: { cvId: string } }) {
           link: data.val.document_link || "",
           description: data.val.description || "",
           cvCategories: data.val.cv_categories || [],
+          shareWithRecruiters: data.val.publishable === true,
         });
         const canEdit = await checkCVModifyPermission(data.val);
         if (!canEdit.ok) {
@@ -100,6 +104,7 @@ export default function Page({ params }: { params: { cvId: string } }) {
     updatedCV.document_link = data.link;
     updatedCV.description = data.description;
     updatedCV.cv_categories = data.cvCategories as CvModel["cv_categories"];
+    updatedCV.publishable = data.shareWithRecruiters === true;
     const updateResp = await updateCV({
       cvData: updatedCV,
     });
@@ -132,6 +137,8 @@ export default function Page({ params }: { params: { cvId: string } }) {
         />
 
         <CategoriesInput control={control} errors={errors} />
+
+        <RecruiterShareInput control={control} />
 
         <CvActions
           isValid={isValid}
