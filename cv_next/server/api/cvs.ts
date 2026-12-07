@@ -275,6 +275,53 @@ async function applyProfileSearchToCvs(
 }
 
 /**
+ * A CV that its owner agreed to share with recruiters, joined with the owner's contact details.
+ */
+export type RecruiterSharedCv = Pick<
+  CvModel,
+  | "unique_cv_id"
+  | "description"
+  | "document_link"
+  | "cv_categories"
+  | "updated_at"
+> & {
+  owner: Pick<
+    UserModel,
+    "unique_profile_id" | "display_name" | "username" | "email" | "phone_number"
+  > | null;
+};
+
+/**
+ * Fetches every non-deleted CV whose owner opted in to sharing it with recruiters
+ * (the `publishable` flag), newest first, joined with the owner's contact details.
+ * Intended for the staff-only recruiter pool; access is enforced by middleware and RLS.
+ * @returns {Promise<Result<RecruiterSharedCv[], string>>} Ok with the shared CVs, or Err on failure.
+ */
+export async function getRecruiterSharedCvs(): Promise<
+  Result<RecruiterSharedCv[], string>
+> {
+  try {
+    const { data, error } = await SupabaseHelper.getSupabaseInstance()
+      .from(Tables.cvs)
+      .select(
+        `${CvKeys.unique_cv_id}, ${CvKeys.description}, ${CvKeys.document_link}, ${CvKeys.cv_categories}, ${CvKeys.updated_at}, owner:${CvKeys.unique_profile_id} (${ProfileKeys.unique_profile_id}, ${ProfileKeys.display_name}, ${ProfileKeys.username}, ${ProfileKeys.email}, ${ProfileKeys.phone_number})`
+      )
+      .eq(CvKeys.publishable, true)
+      .eq(CvKeys.deleted, false)
+      .order(CvKeys.updated_at, { ascending: false });
+
+    if (error) {
+      logger.error(error, "cvs::getRecruiterSharedCvs");
+      return Err(getRecruiterSharedCvs.name, { postgrestError: error });
+    }
+    return Ok((data ?? []) as unknown as RecruiterSharedCv[]);
+  } catch (error) {
+    logger.error(error, "cvs::getRecruiterSharedCvs");
+    return Err(getRecruiterSharedCvs.name, { err: error as Error });
+  }
+}
+
+/**
  * Updates all fields of an existing CV row matched by its unique_cv_id.
  * @param {CvModel} cv - The CV object with updated fields; must include unique_cv_id.
  * @returns {Promise<PostgrestError | CvModel>} The updated CV on success, or the PostgREST error on failure.

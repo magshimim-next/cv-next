@@ -8,12 +8,14 @@ import { uploadCV } from "@/app/actions/cvs/uploadCv";
 import { LinkInput } from "@/components/ui/CVInput/LinkInput";
 import { CategoriesInput } from "@/components/ui/CVInput/CategoriesInput";
 import { DescriptionInput } from "@/components/ui/CVInput/DescriptionInput";
+import { RecruiterShareInput } from "@/components/ui/CVInput/RecruiterShareInput";
 import { ConfirmCheckbox } from "@/components/ui/ConfirmCheckbox";
 
 type FormValues = {
   link: string;
   description: string;
   cvCategories: string[];
+  shareWithRecruiters: boolean;
 };
 
 /**
@@ -38,6 +40,7 @@ export default function UploadCVForm() {
       link: "",
       description: "",
       cvCategories: [],
+      shareWithRecruiters: false,
     },
   });
 
@@ -65,6 +68,8 @@ export default function UploadCVForm() {
       />
 
       <CategoriesInput control={control} errors={errors} />
+
+      <RecruiterShareInput control={control} />
 
       <ConfirmCheckbox
         checked={isChecked}

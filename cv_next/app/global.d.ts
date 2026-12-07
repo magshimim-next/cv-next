@@ -33,7 +33,7 @@ declare global {
   type NewCvModel = Omit<
     CvModel,
     "unique_cv_id" | "updated_at" | "deleted" | "publishable"
-  >;
+  > & { publishable?: boolean };
   type UILocation = (typeof UI_Location)[keyof typeof UI_Location];
   type Route = {
     route: string;

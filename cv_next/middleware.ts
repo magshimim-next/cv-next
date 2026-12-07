@@ -13,7 +13,7 @@ import { PermsKeys, Tables } from "./lib/supabase-definitions";
  * 1. Bypasses auth for internal CV API routes.
  * 2. Redirects unauthenticated users to the login page, preserving the intended URL in `?next`.
  * 3. Redirects users without an active member role (member/moderator/admin) to the home page with an error.
- *    Admin-only routes additionally redirect non-admins to `/not_found`.
+ *    Staff-only routes (`/admin`, `/recruiters`) additionally redirect non-admins/moderators to `/not_found`.
  * Cookie forwarding follows the Supabase SSR pattern — cookies set during the auth check
  * are propagated to both the request and the response to keep the session fresh.
  * @param {NextRequest} request - The incoming Next.js request object.
@@ -66,7 +66,10 @@ export async function middleware(request: NextRequest) {
     .eq(PermsKeys.unique_profile_id, activatedUser.user.id)
     .single();
 
-  if (request.nextUrl.pathname == "/admin") {
+  if (
+    request.nextUrl.pathname == "/admin" ||
+    request.nextUrl.pathname.startsWith("/recruiters")
+  ) {
     if (
       !perm ||
       (perm.role !== PermsKeys.roles_enum.admin &&
@@ -103,6 +106,7 @@ export const config = {
     "/upload",
     "/first_login/:profileUsername*",
     "/admin",
+    "/recruiters",
     "/redirect",
   ],
 };

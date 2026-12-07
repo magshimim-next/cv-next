@@ -3,11 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FiSettings } from "react-icons/fi";
+import { FiBriefcase, FiSettings } from "react-icons/fi";
 import { useEffect } from "react";
 import DynamicProfileImage from "@/components/ui/DynamicProfileImage";
 import { useError } from "@/providers/error-provider";
-import { Visible_Error_Messages } from "@/lib/definitions";
+import {
+  Recruiter_Share_Texts,
+  Visible_Error_Messages,
+} from "@/lib/definitions";
 import { CvCategory } from "@/components/ui/cvCategory";
 import { encodeValue } from "@/lib/utils";
 import Tooltip from "@/components/ui/tooltip";
@@ -107,6 +110,19 @@ export default function CvData({
                 />
               ))}
             </div>
+          )}
+          {cv.publishable && (
+            <Tooltip
+              id="Shared With Recruiters Badge"
+              message={Recruiter_Share_Texts.badgeTooltip}
+            >
+              <span
+                data-testid="shared-with-recruiters-badge"
+                className="mb-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white"
+              >
+                <FiBriefcase /> {Recruiter_Share_Texts.badge}
+              </span>
+            </Tooltip>
           )}
         </div>
         <p className="text-gray-500 dark:text-gray-400 sm:text-lg">

@@ -43,8 +43,18 @@ export class Link_Definitions {
     "hall",
     "first_login",
     "redirect",
+    "recruiters",
   ];
 }
+
+export const Recruiter_Share_Texts = {
+  checkboxLabel: "Share this CV with recruiters",
+  helperText:
+    "Magshimim Next staff may send this CV, together with your name, email and phone number, to recruiters and partner companies. You can turn this off at any time from the Edit page.",
+  badge: "Shared with recruiters",
+  badgeTooltip:
+    "The owner agreed that Magshimim Next staff may pass this CV to recruiters.",
+} as const;
 
 export const heroHeader: PageHeader = {
   header: `NEXT`,

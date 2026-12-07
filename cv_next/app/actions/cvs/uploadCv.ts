@@ -13,6 +13,8 @@ export interface InputValues {
   link: string;
   description: string;
   cvCategories: string[] | null;
+  /** Whether the owner agreed to have this CV passed to recruiters. */
+  shareWithRecruiters?: boolean;
 }
 
 /**
@@ -70,6 +72,7 @@ export async function uploadCV({
     description: cvData.description,
     unique_profile_id: userId.val,
     cv_categories: cvData.cvCategories as Categories.Value[],
+    publishable: cvData.shareWithRecruiters === true,
   };
 
   logger.debug(cvToUpload, "Can upload:");
